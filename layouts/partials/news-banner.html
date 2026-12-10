@@ -1,27 +1,176 @@
+{{- /*
+  Top strip on every page, split in two: the news message (left) and the
+  next upcoming event (right). Hovering it (or one tap on a touch screen)
+  opens a panel with the latest news and the next events.
+  Words and limits: config.yaml → newsBanner. Behaviour: assets/js/news-banner-panel.js.
+*/ -}}
 {{- $banner := .Site.Params.newsBanner }}
 {{- if and $banner $banner.enabled }}
-{{- $link := $banner.link }}
-<aside class="news-banner" role="region" aria-label="Site announcement">
-  <div class="news-banner__inner">
-    {{- if $link }}
-    <a
-      class="news-banner__link"
-      href="{{ $link }}"
-      aria-label="{{ with $banner.label }}{{ . }}: {{ end }}{{ $banner.text }}"
-    >
-      {{- with $banner.label }}
-      <span class="news-banner__label">{{ . }}</span>
+{{- $limit := $banner.limit | default 3 -}}
+{{- $newsLabel := $banner.label | default "News" -}}
+{{- $eventsLabel := $banner.eventsLabel | default "Events" -}}
+{{- $newsTitle := $banner.newsTitle | default "Latest news" -}}
+{{- $eventsTitle := $banner.eventsTitle | default "Upcoming events" -}}
+{{- $viewAll := $banner.viewAllText | default "View all" -}}
+{{- $newsUrl := $banner.newsUrl | default "/news/" -}}
+{{- $calendarUrl := $banner.calendarUrl | default "/calendar/" -}}
+{{- $noEvents := $banner.noEventsText | default "Community calendar" -}}
+
+{{- /* Latest news articles, newest first */ -}}
+{{- $news := slice -}}
+{{- with site.GetPage "section" "news" -}}
+  {{- range .RegularPages.ByDate.Reverse -}}
+    {{- if not .Date.IsZero }}{{- $news = $news | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $news = first $limit $news -}}
+
+{{- /* The news half: the message from config.yaml, or the newest article */ -}}
+{{- $newsText := $banner.text -}}
+{{- $newsLink := $banner.link | default $newsUrl -}}
+{{- if not $newsText -}}
+  {{- with index $news 0 -}}
+    {{- $newsText = .Title -}}
+    {{- $newsLink = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Upcoming events, soonest first (same rule as the home page). A few
+      spare ones are rendered hidden: the script drops events that ended
+      after the last build and shows the spares instead. */ -}}
+{{- $upcoming := slice -}}
+{{- range site.Data.community_events.events | default (slice) }}
+  {{- $endStr := .end | default .start -}}
+  {{- $end := time $endStr -}}
+  {{- if not (in $endStr "T") }}{{- $end = $end.AddDate 0 0 1 -}}{{- end }}
+  {{- if not ($end.Before now) }}
+    {{- $upcoming = $upcoming | append (merge . (dict "endUnix" $end.Unix)) -}}
+  {{- end }}
+{{- end }}
+{{- $upcoming = first (add $limit 3) (sort $upcoming "start") -}}
+{{- $nextEvent := index $upcoming 0 -}}
+<aside
+  class="news-banner news-banner--split"
+  role="region"
+  aria-label="News and upcoming events"
+  data-news-banner
+  data-limit="{{ $limit }}"
+>
+  <div class="news-banner__bar">
+    <div class="news-banner__inner">
+      <a class="news-banner__link news-banner__half news-banner__half--news" href="{{ $newsLink }}">
+        <span class="news-banner__label">{{ $newsLabel }}</span>
+        <span class="news-banner__text">{{ $newsText }}</span>
+      </a>
+      <span class="news-banner__divider" aria-hidden="true"></span>
+      {{- if $nextEvent }}
+      {{- $start := time $nextEvent.start }}
+      {{- $href := $nextEvent.news_url | default $nextEvent.url | default $calendarUrl }}
+      <a
+        class="news-banner__link news-banner__half news-banner__half--events"
+        href="{{ $href }}"
+        {{- if in $href "://" }} target="_blank" rel="noopener noreferrer"{{ end }}
+        data-news-banner-next
+        data-fallback-href="{{ $calendarUrl }}"
+        data-fallback-text="{{ $noEvents }}"
+      >
+        <span class="news-banner__label">{{ $eventsLabel }}</span>
+        <span class="news-banner__text">
+          <time class="news-banner__text-date" datetime="{{ $start.Format "2006-01-02" }}">{{ $start.Format "2 Jan" }}</time>
+          <span class="news-banner__text-sep" aria-hidden="true">·</span>
+          <span class="news-banner__text-title">{{ $nextEvent.title }}</span>
+        </span>
+      </a>
+      {{- else }}
+      <a class="news-banner__link news-banner__half news-banner__half--events" href="{{ $calendarUrl }}">
+        <span class="news-banner__label">{{ $eventsLabel }}</span>
+        <span class="news-banner__text">{{ $noEvents }}</span>
+      </a>
       {{- end }}
-      <span class="news-banner__text">{{ $banner.text }}</span>
-    </a>
-    {{- else }}
-    <p class="news-banner__message">
-      {{- with $banner.label }}
-      <span class="news-banner__label">{{ . }}</span>
-      {{- end }}
-      <span class="news-banner__text">{{ $banner.text }}</span>
-    </p>
-    {{- end }}
+      <button
+        type="button"
+        class="news-banner__toggle"
+        aria-expanded="false"
+        aria-controls="news-banner-panel"
+        aria-label="Show more news and upcoming events"
+        data-news-banner-toggle
+      >
+        <svg class="news-banner__toggle-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="news-banner__panel" id="news-banner-panel" data-news-banner-panel>
+    <div class="news-banner__panel-inner">
+      <section class="news-banner__col news-banner__col--news" aria-labelledby="news-banner-news-title">
+        <header class="news-banner__col-header">
+          <p class="news-banner__col-title" id="news-banner-news-title">{{ $newsTitle }}</p>
+          <a class="news-banner__view-all" href="{{ $newsUrl }}">{{ $viewAll }} <span aria-hidden="true">→</span></a>
+        </header>
+        {{- if $news }}
+        <ul class="news-banner__list" role="list">
+          {{- range $news }}
+          <li class="news-banner__list-item">
+            <a class="news-banner__item" href="{{ .RelPermalink }}">
+              <span class="news-banner__item-meta">
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+              </span>
+              <span class="news-banner__item-title">{{ .Title }}</span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+        {{- else }}
+        <p class="news-banner__empty">No news articles yet.</p>
+        {{- end }}
+      </section>
+
+      <section class="news-banner__col news-banner__col--events" aria-labelledby="news-banner-events-title">
+        <header class="news-banner__col-header">
+          <p class="news-banner__col-title" id="news-banner-events-title">{{ $eventsTitle }}</p>
+          <a class="news-banner__view-all" href="{{ $calendarUrl }}">{{ $viewAll }} <span aria-hidden="true">→</span></a>
+        </header>
+        <ul class="news-banner__list" role="list" data-news-banner-events>
+          {{- range $i, $event := $upcoming }}
+          {{- $start := time $event.start }}
+          {{- $endStr := $event.end | default $event.start }}
+          {{- $end := time $endStr }}
+          {{- $dateText := $start.Format "2 Jan 2006" }}
+          {{- if ne ($start.Format "2006-01-02") ($end.Format "2006-01-02") }}
+            {{- if eq ($start.Format "2006") ($end.Format "2006") }}
+              {{- $dateText = printf "%s – %s" ($start.Format "2 Jan") ($end.Format "2 Jan 2006") }}
+            {{- else }}
+              {{- $dateText = printf "%s – %s" ($start.Format "2 Jan 2006") ($end.Format "2 Jan 2006") }}
+            {{- end }}
+          {{- end }}
+          {{- $href := $event.news_url | default $event.url | default $calendarUrl }}
+          <li
+            class="news-banner__list-item"
+            data-end="{{ $event.endUnix }}"
+            data-short-date="{{ $start.Format "2 Jan" }}"
+            data-iso-date="{{ $start.Format "2006-01-02" }}"
+            {{- if ge $i $limit }} hidden{{ end }}
+          >
+            <a class="news-banner__item" href="{{ $href }}"{{ if in $href "://" }} target="_blank" rel="noopener noreferrer"{{ end }}>
+              <span class="news-banner__item-meta">
+                <time datetime="{{ $start.Format "2006-01-02" }}">{{ $dateText }}</time>
+                {{- with $event.location }}
+                <span class="news-banner__item-sep" aria-hidden="true">·</span>
+                <span class="news-banner__item-location">{{ . }}</span>
+                {{- end }}
+              </span>
+              <span class="news-banner__item-title">{{ $event.title }}</span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+        <p class="news-banner__empty" data-news-banner-events-empty{{ if $upcoming }} hidden{{ end }}>
+          No upcoming events right now. <a href="{{ $calendarUrl }}">See the calendar</a> for past highlights.
+        </p>
+      </section>
+    </div>
   </div>
 </aside>
 {{- end }}

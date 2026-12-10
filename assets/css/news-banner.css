@@ -12,9 +12,14 @@
   --news-banner-focus-ring: rgba(var(--openms-white-rgb), 0.45);
   position: relative;
   z-index: 100;
+  background-color: var(--news-banner-bg);
+}
+
+/* The strip itself. Clipping and the scroll collapse live here (not on the
+   <aside>) so the panel below can hang out of it. */
+.news-banner__bar {
   overflow: hidden;
   max-height: 4rem;
-  background-color: var(--news-banner-bg);
   border-bottom: 1px solid var(--news-banner-border);
   transition: max-height 0.28s ease, border-color 0.2s ease;
 }
@@ -26,13 +31,13 @@
    keeps its solid background until max-height reaches 0, otherwise it
    would turn transparent while still occupying space and briefly expose
    a gap of scrolled page content above the sticky navbar. */
-.site-header.has-scrolled .news-banner {
+.site-header.has-scrolled .news-banner__bar {
   max-height: 0;
   border-bottom-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .news-banner {
+  .news-banner__bar {
     transition: none;
   }
 }
@@ -220,6 +225,304 @@ a.news-banner__link:focus-visible .news-banner__text {
 @media (prefers-reduced-motion: reduce) {
   .news-banner__link,
   .news-banner__text {
+    transition: none;
+  }
+}
+
+/* ══ Split strip: news (left) · next event (right) + expanding panel ══ */
+
+.news-banner--split .news-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  /* room for the arrow button on the right, mirrored on the left so the
+     two halves stay centred */
+  padding-inline: max(var(--news-banner-pad-x), 2.75rem);
+}
+
+.news-banner--split .news-banner__half {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.news-banner__divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin-block: 0.2rem;
+  background: rgba(var(--openms-white-rgb), 0.22);
+}
+
+.news-banner__text-date {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.news-banner__text-sep {
+  margin-inline: 0.3em;
+  opacity: 0.6;
+}
+
+a.news-banner__half:hover .news-banner__text,
+a.news-banner__half:focus-visible .news-banner__text {
+  text-decoration: underline;
+}
+
+.news-banner__toggle {
+  position: absolute;
+  top: 50%;
+  right: max(calc(var(--news-banner-pad-x) - 0.6rem), 0.25rem);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--news-banner-text-color);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.news-banner__toggle:hover,
+.news-banner.is-open .news-banner__toggle {
+  background: rgba(var(--openms-white-rgb), 0.14);
+}
+
+.news-banner__toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--news-banner-focus-ring);
+}
+
+.news-banner__toggle-icon {
+  transition: transform 0.22s ease;
+}
+
+.news-banner.is-open .news-banner__toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* Above the navbar while the panel hangs over it */
+.site-header .news-banner.is-open {
+  z-index: 3;
+}
+
+.news-banner__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--news-banner-bg);
+  border-top: 1px solid rgba(var(--openms-white-rgb), 0.12);
+  box-shadow: 0 18px 36px -12px rgba(var(--openms-navy-rgb, 0, 20, 60), 0.55);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.4rem);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* Brand line closing the panel (same gradient as the rest of the chrome) */
+.news-banner__panel::after {
+  content: "";
+  display: block;
+  height: 3px;
+  background: var(--openms-chrome-accent-line, var(--openms-orange));
+}
+
+.news-banner.is-open .news-banner__panel {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.site-header.has-scrolled .news-banner__panel,
+body.navbar-menu-open .news-banner__panel {
+  display: none;
+}
+
+.news-banner__panel-inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  padding: 1.1rem max(var(--news-banner-pad-x), 2.75rem) 1.35rem;
+}
+
+.news-banner__col {
+  min-width: 0;
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.news-banner__col + .news-banner__col {
+  border-left: 1px solid rgba(var(--openms-white-rgb), 0.22);
+}
+
+.news-banner__col-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.6rem;
+  padding-inline: 0.75rem;
+}
+
+.news-banner__col-title {
+  margin: 0;
+  font-family: var(--openms-font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.news-banner__view-all {
+  flex-shrink: 0;
+  font-family: var(--openms-font-body);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 0.25rem;
+}
+
+.news-banner__view-all:hover,
+.news-banner__view-all:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.news-banner__list {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-banner__list-item {
+  margin: 0;
+  padding: 0;
+}
+
+.news-banner__list-item[hidden] {
+  display: none;
+}
+
+.news-banner__item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  transition: background-color 0.18s ease;
+}
+
+.news-banner__item:hover,
+.news-banner__item:focus-visible {
+  background: var(--openms-chrome-surface-hover, rgba(var(--openms-white-rgb), 0.12));
+}
+
+.news-banner__item:focus-visible,
+.news-banner__view-all:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--news-banner-focus-ring);
+}
+
+.news-banner__item-meta {
+  display: block;
+  font-family: var(--openms-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  opacity: 0.68;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-banner__item-sep {
+  margin-inline: 0.15em;
+}
+
+.news-banner__item-title {
+  display: block;
+  font-family: var(--openms-font-body);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.news-banner__empty {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.news-banner__empty a {
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .news-banner--split .news-banner__inner {
+    padding-inline: 0.5rem 2.6rem;
+  }
+
+  .news-banner--split .news-banner__half {
+    padding-inline: 0.45rem;
+  }
+
+  .news-banner__toggle {
+    right: 0.2rem;
+  }
+
+  /* One column: news first, then events */
+  .news-banner__panel-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0.5rem 1.1rem;
+  }
+
+  .news-banner__col {
+    padding-inline: 0;
+  }
+
+  .news-banner__col + .news-banner__col {
+    padding-top: 1rem;
+    border-left: 0;
+    border-top: 1px solid rgba(var(--openms-white-rgb), 0.22);
+  }
+
+  .news-banner__item {
+    padding-block: 0.6rem;
+  }
+}
+
+/* Narrow phones: no room for two pills — the date marks the events half */
+@media (max-width: 560px) {
+  .news-banner--split .news-banner__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-banner__panel,
+  .news-banner__toggle,
+  .news-banner__toggle-icon,
+  .news-banner__item {
     transition: none;
   }
 }

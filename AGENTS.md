@@ -69,6 +69,7 @@ GitHub Actions write these files (the publications and KPI robots open pull requ
 - **`universityPartners`** feeds both the home page logo strip and the Research Partnerships "Our partners" grid. A change shows in both.
 - **The footer year** is `{{ now.Year }}`, set at build time unless a script updates it client-side.
 - **Images in `universityPartners`** get `?v=trim1` appended. To replace a logo reliably, upload it under a new file name.
+- **The top strip** (`layouts/partials/news-banner.html`) is split in two: the `newsBanner` message and the next calendar event. Its panel opens on mouse hover, on the first tap on touch screens, or with the arrow button (`assets/js/news-banner-panel.js`). Events are chosen at build time; the script drops those that ended since. Inside `.news-banner` all text is forced white (`openms-overrides.css`) and `h2` colours are overridden elsewhere: keep the panel dark and its column titles as `<p>`.
 - `content/en/privacy.md`: the page is built by splitting on `###` / `####` headings. Keep them.
 
 ## Documentation (`docs/`)
