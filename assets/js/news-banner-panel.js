@@ -157,11 +157,13 @@
     if (!banner.contains(event.relatedTarget)) close();
   });
 
-  /* The strip hides when the page scrolls (news-banner-scroll.js) */
+  /* Touch: scrolling the page puts the panel away. With a mouse it stays
+     open for as long as the pointer is on it. */
   window.addEventListener(
     "scroll",
     function () {
-      if (isOpen() && Math.abs((window.scrollY || 0) - openScrollY) > 24) close();
+      if (lastPointerType === "mouse" || !isOpen()) return;
+      if (Math.abs((window.scrollY || 0) - openScrollY) > 24) close();
     },
     { passive: true }
   );

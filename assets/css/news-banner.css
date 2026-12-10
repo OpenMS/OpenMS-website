@@ -15,31 +15,13 @@
   background-color: var(--news-banner-bg);
 }
 
-/* The strip itself. Clipping and the scroll collapse live here (not on the
-   <aside>) so the panel below can hang out of it. */
+/* The strip itself. It stays visible while the page scrolls (it is part of
+   the sticky header). Clipping lives here, not on the <aside>, so the panel
+   below can hang out of it. */
 .news-banner__bar {
   overflow: hidden;
   max-height: 4rem;
   border-bottom: 1px solid var(--news-banner-border);
-  transition: max-height 0.28s ease, border-color 0.2s ease;
-}
-
-/* Collapsed once the page scrolls past a small threshold (see
-   news-banner-scroll.js) — the navbar itself stays sticky/visible, only
-   the announcement strip above it hides, so more content fits above the
-   fold without losing the sticky nav. No opacity fade here: the banner
-   keeps its solid background until max-height reaches 0, otherwise it
-   would turn transparent while still occupying space and briefly expose
-   a gap of scrolled page content above the sticky navbar. */
-.site-header.has-scrolled .news-banner__bar {
-  max-height: 0;
-  border-bottom-width: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .news-banner__bar {
-    transition: none;
-  }
 }
 
 .news-banner::before {
@@ -344,7 +326,6 @@ a.news-banner__half:focus-visible .news-banner__text {
   transition-delay: 0s;
 }
 
-.site-header.has-scrolled .news-banner__panel,
 body.navbar-menu-open .news-banner__panel {
   display: none;
 }
