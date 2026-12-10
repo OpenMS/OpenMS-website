@@ -64,11 +64,20 @@ languages:
       description: >-
         Open-source ecosystem for computational mass spectrometry in the life
         sciences: C++ library, Python bindings (pyOpenMS) and web apps.
+      # Top strip on every page. Left half: this message. Right half: the next
+      # event from the calendar (automatic). Hover or tap opens a panel with
+      # the latest news and the next events (also automatic).
       newsBanner:
         enabled: true
         label: News
-        text: '🎉 OpenMS 3.6.0 is released!'
+        text: '🎉 OpenMS 3.6.0 is released!'   # leave empty ("") to show the newest news article
         link: /news/release3.6/
+        eventsLabel: Events
+        # Event shown in the right half. Empty ("") = the next event in the calendar.
+        # To pin another one, write its calendar title (part of it is enough).
+        # When that event is over, the strip goes back to the next event by itself.
+        pinnedEvent: "Annual Developer Conference"
+        limit: 3   # how many news articles and events the opened panel lists
       contributePage:
         eyebrow: Community
         subtitle: >-

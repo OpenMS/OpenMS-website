@@ -8,7 +8,7 @@ The guides and `config.yaml` use a few words for the parts of a page. Here is wh
 
 | Number | Word | What it is | Where it is written |
 |:--:|------|-----------|---------------------|
-| 1 | **Announcement bar** (also **news banner**) | The dark strip at the very top of every page, with one short message. | `config.yaml` → `newsBanner`. Guide: [Change the announcement bar](../common-tasks/navbar/update-announcement-bar.md) |
+| 1 | **Announcement bar** (also **news banner**) | The dark strip at the very top of every page: a short news message on the left, the next event on the right. It opens on hover (or one tap) and lists the latest news and next events. | `config.yaml` → `newsBanner`. Guide: [Change the announcement bar](../common-tasks/navbar/update-announcement-bar.md) |
 | 2 | **Navbar** (the **top menu**) | The logo and the menu (Projects, Apps, Learn…) under the announcement bar. A menu that opens is a **drop-down list**; its lines are `sublinks`. | `config.yaml` → `navbar`. Guide: [Change the top menu](../common-tasks/navbar/edit-menu-items.md) |
 | 3 | **Hero** | The big first block at the top of a page: small label, big title, a short text and buttons. On the home page it is also called the **top banner**. | Home page: `config.yaml` → `hero`. Other pages: see the guide for that page. |
 | – | **Footer** | The dark block at the bottom of every page, with links in four columns and the social icons. | `config.yaml` → `footer`. Guide: [Change the footer links](../common-tasks/footer/edit-footer-links.md) |

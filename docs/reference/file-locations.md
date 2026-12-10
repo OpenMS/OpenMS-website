@@ -87,7 +87,7 @@ Pages **not** in the menu or footer: `/404` (the error page), `/core_developers/
 |------|--------|
 | Homepage hero | `config.yaml` → `params.hero` |
 | Homepage big numbers | `config.yaml` → `params.homeMetrics` (Citations and Contributors: from `KPI.csv`, via `layouts/partials/kpi-value.html`) |
-| News banner (top strip) | `config.yaml` → `params.newsBanner` |
+| News banner (top strip) | `config.yaml` → `params.newsBanner` (message, labels, list length). The event half and the two lists in the opened panel are automatic: `data/community_events.yaml` and `content/en/news/`. Layout `layouts/partials/news-banner.html`, CSS `assets/css/news-banner.css`, behaviour `assets/js/news-banner-panel.js` |
 | News page labels / filter | `config.yaml` → `params.newsSection` |
 | Key features (“What is OpenMS?”) | `config.yaml` → `params.keyfeatures` |
 | Featured Apps (home page and `/featured-apps/`) | `config.yaml` → `params.webapps` |
