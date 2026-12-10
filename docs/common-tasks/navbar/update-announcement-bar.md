@@ -3,7 +3,7 @@
 The dark blue strip at the very top of **every page** is called the **news banner**. It has two halves:
 
 - **Left: news.** One short, important message that you write (for example a new release).
-- **Right: the next event.** It is filled in **automatically** from the [calendar](../calendar-page/calendar-add-or-change-event.md). You cannot type it by hand.
+- **Right: the next event.** It is filled in **automatically** from the [calendar](../calendar-page/calendar-add-or-change-event.md): normally the next event. You can **pin** another upcoming event instead (see [Pin an event](#pin-an-event)).
 
 When a visitor moves the mouse over the strip (or taps it once on a phone), it opens and shows the **latest news articles** and the **next events**. These two lists are also automatic: they come from the [news posts](../news-page/news-add-news-post.md) and the calendar.
 
@@ -16,9 +16,10 @@ When a visitor moves the mouse over the strip (or taps it once on a phone), it o
 1. **The small label** on the left (for example `News`).
 2. **The message** next to it. A click on it opens the link (number 3 in the next picture).
 4. **The small label** of the events half (for example `Events`).
-5. **How many lines** each list shows when the strip is open.
+5. **The event** in the right half: the next one, or the one you pinned.
+6. **How many lines** each list shows when the strip is open.
 
-Not editable here: the event on the right, and the lines inside the two lists. To change them, change the calendar event or the news post itself.
+Not editable here: the name and date of an event, and the lines inside the two lists. To change them, change the calendar event or the news post itself.
 
 ## Step by step
 
@@ -44,7 +45,8 @@ You will find a small group of lines that looks like this:
 | 2 | `text:` | **The message people read.** This is the line you will change most often. |
 | 3 | `link:` | The page that opens when someone clicks the message. If you leave it empty (`""`), the click opens the News page. |
 | 4 | `eventsLabel:` | The small label of the right half (leave it as `Events` unless you have a good reason). |
-| 5 | `limit:` | How many news articles and how many events the opened strip lists. `3` is a good number. |
+| 5 | `pinnedEvent:` | Which event the right half shows. Empty (`""`) means the next event in the calendar. See [Pin an event](#pin-an-event). |
+| 6 | `limit:` | How many news articles and how many events the opened strip lists. `3` is a good number. |
 
 ### Step 3 – Type your new message
 
@@ -79,6 +81,20 @@ Follow steps 3 to 6 in **[How to make a change](../../getting-started/edit-via-g
 
 Open the **Deploy Preview** link on your pull request and look at the very top of the home page. Your new message should be on the left. Move the mouse over the strip to open it. On a phone, tap it once.
 
+## Pin an event
+
+Normally the right half shows the **next** event in the calendar. Sometimes a later event is more important (for example the developer conference). You can pin it:
+
+```yaml
+pinnedEvent: "Annual Developer Conference"
+```
+
+- Write the event's **title as it is in the calendar**. Part of the title is enough, and capital letters do not matter (`"developer conference"` also works).
+- The event must be **upcoming** and in the calendar. Its date and link are taken from the calendar.
+- When the pinned event is over, the strip goes back to the next event **by itself**. You do not have to clean up.
+- To go back to the next event now, make the line empty: `pinnedEvent: ""`.
+- The list in the opened strip does not change: it always shows the next events in date order.
+
 ## Hide the banner completely
 
 Find the `enabled:` line (just under `newsBanner:`) and change `true` to `false`:
@@ -96,7 +112,8 @@ Change it back to `true` when you want the banner again.
 |-----------------|---------------|
 | The website didn't build after my change | Check that you kept the **quotes** and did not change the **spaces** at the start of the lines. See [Spaces matter](../../getting-started/edit-via-github.md#spaces-matter-in-configyaml). |
 | The banner is gone | `enabled` is set to `false`. Set it to `true`. |
-| The event on the right is wrong or missing | It comes from the calendar. See [Add or change an event](../calendar-page/calendar-add-or-change-event.md). With no upcoming event, the right half shows "Community calendar". |
+| I pinned an event but the strip shows another one | The text in `pinnedEvent:` does not match the title of an upcoming event. Copy the title from the [Calendar page](https://openms.de/calendar/). |
+| The event on the right is wrong or missing | It comes from the calendar (or from `pinnedEvent:`). See [Add or change an event](../calendar-page/calendar-add-or-change-event.md). With no upcoming event, the right half shows "Community calendar". |
 | My message is cut off with "…" | It is too long for half of the strip. Make it shorter. |
 | Clicking the message opens a wrong page | Check the `link:` line. It should start with `/` (for example `/news/my-post/`). |
 

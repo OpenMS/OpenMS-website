@@ -47,8 +47,23 @@
     {{- $upcoming = $upcoming | append (merge . (dict "endUnix" $end.Unix)) -}}
   {{- end }}
 {{- end }}
-{{- $upcoming = first (add $limit 3) (sort $upcoming "start") -}}
+{{- $upcoming = sort $upcoming "start" -}}
 {{- $nextEvent := index $upcoming 0 -}}
+{{- /* newsBanner.pinnedEvent: show this upcoming event in the strip instead of
+      the soonest one. Matched on the calendar title (upper/lower case does
+      not matter, part of the title is enough). Once it is over, or if no
+      upcoming event matches, the strip goes back to the soonest event. */ -}}
+{{- $pinned := false -}}
+{{- with $banner.pinnedEvent -}}
+  {{- $needle := lower (trim . " ") -}}
+  {{- range $upcoming -}}
+    {{- if and (not $pinned) $needle (in (lower .title) $needle) -}}
+      {{- $nextEvent = . -}}
+      {{- $pinned = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $upcoming = first (add $limit 3) $upcoming -}}
 <aside
   class="news-banner news-banner--split"
   role="region"
@@ -71,6 +86,7 @@
         href="{{ $href }}"
         {{- if in $href "://" }} target="_blank" rel="noopener noreferrer"{{ end }}
         data-news-banner-next
+        {{- if $pinned }} data-pinned-end="{{ $nextEvent.endUnix }}"{{ end }}
         data-fallback-href="{{ $calendarUrl }}"
         data-fallback-text="{{ $noEvents }}"
       >

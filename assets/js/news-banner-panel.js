@@ -28,6 +28,9 @@
     });
 
     var next = banner.querySelector("[data-news-banner-next]");
+    /* An event pinned in config.yaml stays in the strip until it is over */
+    var pinnedEnd = next && parseFloat(next.getAttribute("data-pinned-end"));
+    if (pinnedEnd && pinnedEnd >= nowSec) return;
     if (!shown) {
       var empty = banner.querySelector("[data-news-banner-events-empty]");
       if (empty) empty.hidden = false;
