@@ -64,11 +64,20 @@ languages:
       description: >-
         Open-source ecosystem for computational mass spectrometry in the life
         sciences: C++ library, Python bindings (pyOpenMS) and web apps.
+      # Top strip on every page. Left half: this message. Right half: the next
+      # event from the calendar (automatic). Hover or tap opens a panel with
+      # the latest news and the next events (also automatic).
       newsBanner:
         enabled: true
         label: News
-        text: '🎉 OpenMS 3.6.0 is released!'
+        text: '🎉 OpenMS 3.6.0 is released!'   # leave empty ("") to show the newest news article
         link: /news/release3.6/
+        eventsLabel: Events
+        # Event shown in the right half. Empty ("") = the next event in the calendar.
+        # To pin another one, write its calendar title (part of it is enough).
+        # When that event is over, the strip goes back to the next event by itself.
+        pinnedEvent: "Annual Developer Conference"
+        limit: 3   # how many news articles and events the opened panel lists
       contributePage:
         eyebrow: Community
         subtitle: >-
@@ -111,7 +120,7 @@ languages:
                 icon: fab fa-apple
                 url: https://archive.openms.de/openms/Documentation/release/latest/html/install_mac.html
               - name: Linux
-                icon: fab fa-linux
+                icon: openms-icon openms-icon--linux
                 url: https://archive.openms.de/openms/Documentation/release/latest/html/install_linux.html
           - title: Educational materials
             icon: fas fa-book-open
@@ -187,9 +196,9 @@ languages:
           Gain <span class="openms-lib-hero__accent">hands-on</span> experience
           in open-source science.
         blurb: >-
-          Work alongside researchers worldwide on the OpenMS ecosystem —<br>
-          develop algorithms, test software, and write tutorials for
-          computational mass spectrometry.
+          <span class="openms-lib-hero__lead-line">Work alongside researchers worldwide on the OpenMS ecosystem —</span>
+          <span class="openms-lib-hero__lead-line">develop algorithms, test software, and write tutorials</span>
+          <span class="openms-lib-hero__lead-line">for computational mass spectrometry.</span>
         chips:
           - icon: fas fa-globe
             text: Fully remote & unpaid
@@ -296,18 +305,21 @@ languages:
           - name: LiBiS
             url: https://libis.uni-heidelberg.de/
             logo: /images/logos/LiBiS-Logo.svg
+            logoScale: 0.9
             alt: LiBiS — Life Science Informatics
             description: Life Science Informatics
             # tier: gold
           - name: ELIXIR
             url: https://elixir-europe.org/platforms/data/core-data-resources
             logo: /images/logos/Elixir.png
+            logoScale: 1.2
             alt: ELIXIR Core Data Resource
             description: Core Data Resource
             # tier: platinum
           - name: deNBI
             url: https://www.denbi.de/
             logo: /images/logos/denbi.jpeg
+            logoScale: 1.05
             alt: deNBI — German Network for Bioinformatics Infrastructure
             description: German Network for Bioinformatics Infrastructure
             # tier: silver
@@ -509,8 +521,34 @@ languages:
         taxNote: >-
           OpenMS Inc. is a U.S. 501(c)(3) public charity. Donations may be
           tax-deductible for U.S. donors where permitted by law.
-        # iframe src from Zeffy “Embed your form on your site” (recommended)
-        zeffyEmbedUrl: ""
+        # Donation block, left side: small label, title and text (same as the
+        # Zeffy form; leave a blank line between paragraphs). The first
+        # paragraph is shown a little larger.
+        formEyebrow: Donate
+        formTitle: Free to use. Not free to make.
+        formBody: |-
+          OpenMS has been free for over 20 years, and it always will be. If it has saved you time, helped with a paper or rescued a pipeline at 2am, a donation of any size is a great way to say thank you to the core contributors who keep it running smoothly for you.
+
+          Behind every release is a lot of extra work that often goes unseen: fixing bugs, reviewing code, writing documentation and helping new users find their way. Supporting OpenMS is a way of recognizing that work.
+
+          Your gift supports the core library and tools, the documentation, and the workshops and meetups that keep the community growing.
+        # The donate card next to the text: title, an optional short line
+        # (cardText; empty keeps the card as tall as the text), a few short
+        # points, the button that opens the Zeffy pop-up, then taxNote and
+        # sponsorNote.
+        cardTitle: Make a gift
+        cardText: ""
+        buttonText: Donate
+        cardPoints:
+          - 100% of your gift goes to our work
+          - Secure payment with Zeffy
+          - One-time or monthly
+        sponsorNote: >-
+          Supporting OpenMS through your lab or company? Check out our
+          [sponsorship program](/sponsor-us/).
+        # Zeffy form address from Zeffy "Embed your form on your site"
+        # (starts with https://www.zeffy.com/embed/donation-form/)
+        zeffyEmbedUrl: "https://www.zeffy.com/embed/donation-form/free-to-use-not-free-to-make"
         # Full Zeffy form URL if you prefer a button instead of embed
         zeffyFormUrl: ""
       sponsorTiers:
@@ -627,7 +665,7 @@ languages:
           logo: /images/logos/fu-berlin.png
           url: http://www.mi.fu-berlin.de/en/inf/groups/abi/index.html
         - name: ETH Zürich
-          logo: /images/logos/zurich.jpeg
+          logo: /images/logos/zurich-h240.jpeg
           url: https://imsb.ethz.ch/
         - name: Wellcome Sanger Institute
           logo: /images/logos/logo-sanger.png
@@ -636,7 +674,7 @@ languages:
           logo: /images/logos/emblebi.png
           url: https://www.ebi.ac.uk/
         - name: University of Toronto
-          logo: /images/logos/toronto.jpeg
+          logo: /images/logos/toronto-h240.jpeg
           url: https://moleculargenetics.utoronto.ca/faculty/hannes-rost
         - name: DTU Biosustain
           logo: /images/logos/DTU-logo.png
@@ -1032,7 +1070,7 @@ languages:
             hoverText: Follow the platform guide for Linux, macOS, or Windows to build the C++ core and tools.
             platforms:
               - name: Linux
-                icon: fab fa-linux
+                icon: openms-icon openms-icon--linux
                 url: https://archive.openms.de/openms/Documentation/release/latest/html/install_linux.html
               - name: macOS
                 icon: fab fa-apple
@@ -1310,70 +1348,57 @@ languages:
                   url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request
 
       webappsPage:
-        highlights:
-          eyebrow: ""
-          title: ""
-          layout: benefits
-          items:
-            - title: Local or cloud
-              text: Run locally or deploy with docker-compose
-            - title: Python-first
-              text: Python-based pipeline creation and frontend development
-            - title: TOPP UI
-              text: Auto-generates UI for OpenMS tools
-            - title: Custom visuals
-              text: Customizable visualizations and results display
-            - title: Shareable workspaces
-              text: Workspaces for user data with unique shareable IDs
-
-        usingTemplate:
-          eyebrow: Get started
-          title: Using the template
-          lead: Documentation, deployment options, and example apps built on the OpenMS WebApps framework.
-          items:
-            - tag: Docs
-              title: Documentation
-              icon: fas fa-book-open
-              text: Guides for customizing and extending the Streamlit template.
+        # "Turn a Jupyter notebook into a web app" band, right under the page
+        # header. Guide: docs/common-tasks/openms-web-apps-page/.
+        notebook:
+          eyebrow: Build your own
+          title: Turn a Jupyter notebook into a web app.
+          lead: >-
+            Paste one prompt into Claude Code. It reads your notebook, shows you how it
+            read it, then builds the Upload, Configure and Results pages with you, in
+            your own browser, until each page is the one you wanted.
+          promptLabel: Prompt for Claude Code
+          copyText: Copy prompt
+          copiedText: Copied
+          prompt: >-
+            Clone https://github.com/OpenMS/streamlit-template into a new folder, then
+            read .claude/skills/notebook-to-webapp/SKILL.md inside that clone and
+            follow it to turn my Jupyter notebook into a web app. Ask me for the path to
+            the notebook, what to call the app, and how each page should look as you
+            build it.
+          note: Support for other agentic terminals is in the works.
+          steps:
+            - title: Copy the prompt
+              text: It clones the template and points the agent at the framework. Nothing else to install first.
+            - title: Paste it into Claude Code
+              text: It asks for your notebook path and an app name, then explains how it read your analysis.
+            - title: Shape your web app
+              text: Work with the agent to shape your web app — Upload, Configure and Results pages, until each one fits your analysis.
+            - title: Deploy your app
+              text: >-
+                Deploy with [Docker Compose](https://github.com/OpenMS/streamlit-deployment)
+                or build an [executable](https://github.com/OpenMS/streamlit-template/releases/latest)
+                for running locally.
+          buttons:
+            - text: Read the walkthrough
               url: https://template.webapps.openms.org/documentation
-              linkText: Open docs
-              featured: true
-            - tag: Getting Started
-              title: Getting Started
-              icon: fas fa-rocket
-              text: Fork and customize the template for your pipeline.
-              url: https://github.com/OpenMS/streamlit-template/fork
-              linkText: Fork template
-            - tag: AI
-              title: Jupyter Notebook → WebApp
-              icon: fas fa-robot
-              text: Transform your Jupyter notebook into a WebApp with a single prompt.
+            - text: Live demo
               url: https://template.webapps.openms.org/
-              linkText: Try it now
-            - tag: Deploy
-              title: streamlit-deployment
-              icon: fab fa-docker
-              text: Host multiple WebApps together with Docker Compose.
-              url: https://github.com/OpenMS/streamlit-deployment
-              linkText: Deploy with Docker
-            - tag: Windows
-              title: Windows executable
-              icon: fab fa-windows
-              text: Package your WebApp as a standalone Windows executable.
-              url: https://github.com/OpenMS/streamlit-template/releases/latest
-              linkText: Download installer
+            - text: Template on GitHub
+              url: https://github.com/OpenMS/streamlit-template
+
+        # Only the "Need help?" box is shown. Adding a title or a card with a
+        # url brings back the dark "Get started" band above it.
+        usingTemplate:
+          items:
             - title: Need help?
               type: online
-              text: Chat with the community on Discord, or open a GitHub issue for bugs and feature requests.
+              text: Chat with the community on Discord. To report a bug or ask for a feature, see For Developers above.
               links:
                 - name: Ask on Discord
                   icon: fab fa-discord
                   text: Quick questions and community chat
                   url: https://discord.com/invite/v9tv5BxPch
-                - name: Report an issue
-                  icon: fab fa-github
-                  text: Bugs and feature requests
-                  url: https://github.com/OpenMS/streamlit-template/issues/new
 
         examples:
           eyebrow: Examples
@@ -1421,12 +1446,6 @@ languages:
               subtitle: Report bugs or suggest features for the Streamlit template.
               url: https://github.com/OpenMS/streamlit-template/issues/new
               linkText: Open on GitHub
-            - title: Template repository
-              tag: Source
-              icon: fas fa-code-branch
-              subtitle: Explore the Streamlit template, fork it, and open a pull request.
-              url: https://github.com/OpenMS/streamlit-template
-              linkText: View repository
             - title: Reviewing Pull Requests
               type: links
               tag: Review
@@ -1461,7 +1480,7 @@ languages:
         contactUrl: /contact/
         ctaText: View app
         showAll:
-          text: Show all apps
+          text: Browse all apps
           url: /featured-apps/
 
       affiliateSection:
@@ -1576,6 +1595,10 @@ languages:
           description: >-
             Web-based analysis and visualization of top-down proteomics data
           maintainers: Tom Muller, Kyowon Jeong
+          citation:
+            text: Müller et al., Proteomics 2025
+            title: "FLASHApp: Interactive Data Analysis and Visualization for Top-Down Proteomics"
+            url: https://doi.org/10.1002/pmic.70042
           links:
             - type: demo
               url: http://flashapp.webapps.openms.org/
@@ -1603,6 +1626,10 @@ languages:
           logo: /images/webapp/logo/umetaflow.png
           logoSize: large
           description: Web-based pipeline for untargeted metabolomics
+          citation:
+            text: Kontou et al., J Cheminform 2023
+            title: "UmetaFlow: an untargeted metabolomics workflow for high-throughput data processing and analysis"
+            url: https://doi.org/10.1186/s13321-023-00724-w
           links:
             - type: demo
               url: https://abi-services.cs.uni-tuebingen.de/umetaflow/
@@ -1623,13 +1650,17 @@ languages:
               label: Install (Windows)
               url: https://github.com/OpenMS/quantms-web/releases/tag/OpenDDA-1.0
         - name: naseweis
-          url: https://abi-services.cs.uni-tuebingen.de/naseweis/
+          url: https://naseweis.webapps.openms.org/
           logo: /images/webapp/logo/naseweis.png
           description: Web-based access to the nucleic acid search engine (NASE)
           maintainers: Sam Wein
+          citation:
+            text: Wein et al., Nat Commun 2020
+            title: "A computational platform for high-throughput analysis of RNA sequences and modifications by mass spectrometry"
+            url: https://doi.org/10.1038/s41467-020-14665-7
           links:
             - type: demo
-              url: https://abi-services.cs.uni-tuebingen.de/naseweis/?workspace=032ba1ba-578a-11f1-92ec-7e2f2bc7f0f7
+              url: https://naseweis.webapps.openms.org/
             - type: github
               url: https://github.com/poshul/nase-weis/
         - name: NuXL
@@ -1640,6 +1671,10 @@ languages:
             Web-based analysis for chemical crosslinking-mass spectrometry (XL-MS)
             data
           maintainers: Arslan Siraj
+          citation:
+            text: Siraj et al., Protein Science 2026
+            title: "NuXLApp: Interactive data analysis and visualization for protein-nucleic acid crosslinking mass spectrometry"
+            url: https://doi.org/10.1002/pro.70820
           links:
             - type: demo
               url: https://nuxl.webapps.openms.org/
@@ -1654,6 +1689,13 @@ languages:
           logoSize: xlarge
           description: Analysis pipeline for immunopeptidomics
           maintainers: Jonas Scheid
+          citation:
+            - text: Bichmann et al., J Proteome Res 2019
+              title: "MHCquant: Automated and Reproducible Data Analysis for Immunopeptidomics"
+              url: https://doi.org/10.1021/acs.jproteome.9b00313
+            - text: Scheid et al., Genome Biol 2025
+              title: "MHCquant2 refines immunopeptidomics tumor antigen discovery"
+              url: https://doi.org/10.1186/s13059-025-03763-8
           links:
             - type: homepage
               url: https://nf-co.re/mhcquant/latest
@@ -1700,7 +1742,7 @@ languages:
             tag: Visualization
             accent: viz
             size: wide
-            icon: /images/logos/pyopenms-viz-logo.png
+            icon: /images/logos/pyopenms-viz-logo-trim.png
             description: >-
               Visualization library for mass spectrometry data. Create interactive
               and static plots directly from Python dataframes.
